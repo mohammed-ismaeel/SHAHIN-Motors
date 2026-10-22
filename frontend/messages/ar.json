@@ -1,0 +1,40 @@
+{
+  "common": {
+    "brandName": "زد تي آر موتورز",
+    "tagline": "هندسة دقيقة. فخامة لا تُضاهى.",
+    "language": "اللغة",
+    "english": "English",
+    "arabic": "العربية",
+    "allRightsReserved": "جميع الحقوق محفوظة.",
+    "viewInventory": "استكشف المجموعة",
+    "bookTestDrive": "حجز تجربة قيادة خاصة",
+    "contactConcierge": "الاتصال بالكونسيرج الخاص",
+    "status": "حالة النظام",
+    "backendApi": "واجهة برمجة التطبيقات REST",
+    "connected": "متصل",
+    "connecting": "جارٍ التحقق من الاتصال...",
+    "phaseNotice": "المرحلة الأولى: الأساس الهندسي والبنية التحتية"
+  },
+  "nav": {
+    "inventory": "المجموعة",
+    "brands": "الصناع",
+    "vipServices": "خدمات كبار الشخصيات",
+    "about": "عن الدار",
+    "contact": "الاستفسارات"
+  },
+  "hero": {
+    "badge": "قمة التميز في عالم السيارات",
+    "headline": "مجموعة منتقاة بعناية من القوة والفخامة الاستثنائية",
+    "subheadline": "استكشف أسطولاً استثنائياً من السيارات الخارقة والفارهة المصممة لرواد الذوق الرفيع.",
+    "exploreInventory": "استكشف السيارات",
+    "requestConsultation": "حجز استشارة خاصة"
+  },
+  "architecture": {
+    "title": "البنية الهندسية للمنصة",
+    "subtitle": "واجهة برمجة تطبيقات معيارية + واجهة أمامية معربة بدقة فائقة",
+    "frontendStack": "Next.js App Router، Tailwind CSS، next-intl، Zod، Vitest",
+    "backendStack": "NestJS، Prisma ORM، PostgreSQL 16، OpenAPI Swagger، Jest",
+    "localeState": "اللغة الحالية",
+    "directionState": "اتجاه الواجهة"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "ztr-motors-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZTR Motors - Luxury Automotive Platform (Phase 1 Foundation)",
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run start:dev",
+    "dev": "echo \"Run 'npm run dev:frontend' and 'npm run dev:backend' in separate terminals, or use your preferred process runner.\"",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend run build",
+    "lint": "npm run lint:frontend && npm run lint:backend",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "lint:backend": "npm --prefix backend run lint",
+    "typecheck": "npm run typecheck:frontend && npm run typecheck:backend",
+    "typecheck:frontend": "npm --prefix frontend run typecheck",
+    "typecheck:backend": "npm --prefix backend run typecheck",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:frontend": "npm --prefix frontend run test",
+    "test:backend": "npm --prefix backend run test",
+    "test:e2e:frontend": "npm --prefix frontend run test:e2e",
+    "test:e2e:backend": "npm --prefix backend run test:e2e",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:status": "docker compose ps"
+  },
+  "keywords": [
+    "automotive",
+    "nextjs",
+    "nestjs",
+    "typescript",
+    "ztr-motors"
+  ],
+  "author": "ZTR Motors Engineering",
+  "license": "UNLICENSED"
+}

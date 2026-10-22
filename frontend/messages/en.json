@@ -1,0 +1,40 @@
+{
+  "common": {
+    "brandName": "ZTR Motors",
+    "tagline": "Precision Engineering. Unrivaled Luxury.",
+    "language": "Language",
+    "english": "English",
+    "arabic": "العربية",
+    "allRightsReserved": "All rights reserved.",
+    "viewInventory": "Explore Collection",
+    "bookTestDrive": "Schedule Private Viewing",
+    "contactConcierge": "Contact VIP Concierge",
+    "status": "System Status",
+    "backendApi": "Backend REST API",
+    "connected": "Connected",
+    "connecting": "Checking Connection...",
+    "phaseNotice": "Phase 1: Foundation & Architecture Active"
+  },
+  "nav": {
+    "inventory": "Collection",
+    "brands": "Manufacturers",
+    "vipServices": "VIP Services",
+    "about": "The Atelier",
+    "contact": "Inquiries"
+  },
+  "hero": {
+    "badge": "Automotive Excellence",
+    "headline": "Curated Masterpieces of Power & Distinction",
+    "subheadline": "Experience an exclusive portfolio of prestige supercars and luxury vehicles tailored for the discerning collector.",
+    "exploreInventory": "Explore Inventory",
+    "requestConsultation": "Book VIP Consultation"
+  },
+  "architecture": {
+    "title": "Platform Engineering Architecture",
+    "subtitle": "Modular Monolith API + Internationalized Next.js Frontend",
+    "frontendStack": "Next.js App Router, Tailwind CSS, next-intl, Zod, Vitest",
+    "backendStack": "NestJS, Prisma ORM, PostgreSQL 16, OpenAPI Swagger, Jest",
+    "localeState": "Current Locale",
+    "directionState": "Layout Direction"
+  }
+}
