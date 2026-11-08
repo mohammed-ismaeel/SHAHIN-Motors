@@ -22,11 +22,11 @@ export function LanguageSwitcher() {
       onClick={toggleLanguage}
       className={cn(
         'group flex items-center gap-2 px-3 py-1.5 text-xs font-medium tracking-wider uppercase',
-        'border border-white/10 bg-carbon-800/80 text-titanium hover:border-gold/40 hover:text-gold transition-all duration-300',
+        'border border-white/10 bg-obsidian-800/90 text-chrome hover:border-racing-red/50 hover:text-white transition-all duration-300',
       )}
       aria-label="Switch Language"
     >
-      <Globe className="h-3.5 w-3.5 text-gold group-hover:rotate-12 transition-transform duration-300" />
+      <Globe className="h-3.5 w-3.5 text-racing-red group-hover:rotate-12 transition-transform duration-300" />
       <span>{locale === 'en' ? t('arabic') : t('english')}</span>
     </button>
   );

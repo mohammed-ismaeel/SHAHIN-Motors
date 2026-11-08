@@ -5,10 +5,12 @@
 @tailwind utilities;
 
 :root {
-  --background: #0b0d11;
+  --background: #050608;
   --foreground: #f8fafc;
-  --gold: #d4af37;
-  --carbon: #14171f;
+  --racing-red: #e11d2a;
+  --racing-red-hover: #f83b47;
+  --chrome-silver: #e2e8f0;
+  --carbon: #101216;
 }
 
 body {
@@ -18,22 +20,28 @@ body {
   overflow-x: hidden;
 }
 
-/* Custom Luxury Gradients and Glassmorphism */
+/* Custom Automotive Gradients and Glassmorphism */
 .glass-panel {
-  background: rgba(20, 23, 31, 0.7);
+  background: rgba(16, 18, 22, 0.75);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.gold-gradient-text {
-  background: linear-gradient(135deg, #ffffff 0%, #f5edd6 40%, #d4af37 100%);
+.metallic-silver-text {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 40%, #94a3b8 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-.gold-border-gradient {
-  border-image: linear-gradient(to right, #d4af37, rgba(212, 175, 55, 0.2)) 1;
+.racing-red-text {
+  background: linear-gradient(135deg, #ffffff 0%, #f83b47 25%, #e11d2a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.silver-border-gradient {
+  border-image: linear-gradient(to right, rgba(226, 232, 240, 0.3), rgba(225, 29, 42, 0.3)) 1;
 }
 
 /* RTL Typography refinement */
@@ -45,20 +53,20 @@ body {
   font-family: 'Inter', sans-serif;
 }
 
-/* Luxury scrollbar */
+/* Automotive scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0d11;
+  background: #050608;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e232e;
+  background: #181c24;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4af37;
+  background: #e11d2a;
 }

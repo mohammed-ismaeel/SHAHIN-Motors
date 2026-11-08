@@ -1,41 +1,124 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { Shield } from 'lucide-react';
+import { Link } from '@/i18n/routing';
 
 export function Footer() {
   const common = useTranslations('common');
+  const nav = useTranslations('nav');
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full border-t border-white/10 bg-obsidian-950 py-12 text-titanium-muted">
+    <footer className="w-full border-t border-white/10 bg-obsidian-950 py-16 text-titanium-muted">
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-white/5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center border border-gold/40 bg-obsidian-900">
-              <Shield className="h-4 w-4 text-gold" />
-            </div>
-            <span className="text-sm font-semibold tracking-widest text-white uppercase">
-              {common('brandName')}
-            </span>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+          {/* Brand Column */}
+          <div className="md:col-span-2 space-y-4">
+            <Link href="/" className="inline-flex items-center gap-3 group focus:outline-none">
+              <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded border border-white/15 bg-black transition-all group-hover:border-racing-red/60">
+                <Image
+                  src="/brand/logo.jpg"
+                  alt="ZTR Motors Official Logo"
+                  width={36}
+                  height={36}
+                  className="object-contain"
+                />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-base font-black tracking-widest text-white uppercase font-sans">
+                  <span className="text-racing-red">ZTR</span>{' '}
+                  <span className="text-chrome">MOTORS</span>
+                </span>
+                <span className="text-xs uppercase tracking-[0.2em] text-titanium-muted">
+                  {common('showroom')}
+                </span>
+              </div>
+            </Link>
+            <p className="max-w-md text-xs sm:text-sm leading-relaxed text-titanium-muted">
+              {common('tagline')}
+            </p>
           </div>
-          <p className="text-xs tracking-wider text-titanium-muted text-center md:text-start">
-            {common('tagline')}
-          </p>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="text-titanium">{common('phaseNotice')}</span>
+
+          {/* Collection & Portfolios */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-widest text-white">
+              {nav('inventory')}
+            </h4>
+            <ul className="space-y-2.5 text-xs">
+              <li>
+                <Link
+                  href="/inventory"
+                  className="hover:text-racing-red transition-colors focus:outline-none focus:text-white"
+                >
+                  {nav('inventory')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/brands"
+                  className="hover:text-racing-red transition-colors focus:outline-none focus:text-white"
+                >
+                  {nav('brands')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/services"
+                  className="hover:text-racing-red transition-colors focus:outline-none focus:text-white"
+                >
+                  {nav('services')}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* The Showroom & Inquiries */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-widest text-white">
+              {nav('about')}
+            </h4>
+            <ul className="space-y-2.5 text-xs">
+              <li>
+                <Link
+                  href="/about"
+                  className="hover:text-racing-red transition-colors focus:outline-none focus:text-white"
+                >
+                  {nav('about')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/faq"
+                  className="hover:text-racing-red transition-colors focus:outline-none focus:text-white"
+                >
+                  {nav('faq')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  className="hover:text-racing-red transition-colors focus:outline-none focus:text-white"
+                >
+                  {nav('contact')}
+                </Link>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] tracking-wider text-titanium-muted/70 gap-4">
+        {/* Bottom Bar */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs tracking-wider text-titanium-muted gap-4">
           <p>
             &copy; {currentYear} {common('brandName')}. {common('allRightsReserved')}
           </p>
-          <p className="font-mono text-[10px]">
-            ARCH: MODULAR MONOLITH REST + NEXT-INTL APP ROUTER
-          </p>
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-racing-red" />
+            <span className="text-xs uppercase tracking-wider text-titanium-muted">
+              Official Automotive Showroom
+            </span>
+          </div>
         </div>
       </div>
     </footer>

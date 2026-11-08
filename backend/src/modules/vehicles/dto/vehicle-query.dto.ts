@@ -1,7 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, IsNumber, Min, IsEnum, IsBoolean } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
-import { BodyType, FuelType, Transmission, VehicleStatus } from '@prisma/client';
+import { BodyType, FuelType, Transmission } from '@prisma/client';
+
+export enum PublicVehicleStatus {
+  AVAILABLE = 'AVAILABLE',
+  RESERVED = 'RESERVED',
+}
 
 export class VehicleQueryDto {
   @ApiPropertyOptional({ description: 'Filter by brand slug' })
@@ -60,10 +65,17 @@ export class VehicleQueryDto {
   @IsBoolean()
   isFeatured?: boolean;
 
-  @ApiPropertyOptional({ enum: VehicleStatus, default: VehicleStatus.AVAILABLE })
+  @ApiPropertyOptional({
+    enum: PublicVehicleStatus,
+    description:
+      'Filter by public status (AVAILABLE or RESERVED only; SOLD is excluded from public access)',
+  })
   @IsOptional()
-  @IsEnum(VehicleStatus)
-  status?: VehicleStatus = VehicleStatus.AVAILABLE;
+  @IsEnum(PublicVehicleStatus, {
+    message:
+      'status must be either AVAILABLE or RESERVED. SOLD vehicles are excluded from public inventory.',
+  })
+  status?: PublicVehicleStatus;
 
   @ApiPropertyOptional({ default: 1, description: 'Page number' })
   @IsOptional()

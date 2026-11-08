@@ -12,7 +12,7 @@ describe('Button Component', () => {
   it('applies primary variant classes correctly', () => {
     render(<Button variant="primary">Luxury Action</Button>);
     const button = screen.getByRole('button', { name: /luxury action/i });
-    expect(button).toHaveClass('bg-gold');
+    expect(button).toHaveClass('bg-racing-red');
   });
 
   it('renders disabled state correctly', () => {

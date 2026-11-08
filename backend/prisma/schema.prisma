@@ -74,33 +74,35 @@ model Vehicle {
   model          String
   trim           String?
   year           Int
-  price          Decimal        @db.Decimal(12, 2)
-  currency       String         @default("USD")
-  mileage        Int            @default(0)
-  mileageUnit    String         @default("km")
-  bodyType       BodyType
-  fuelType       FuelType
-  transmission   Transmission
-  drivetrain     String?
-  engineSize     String?
-  powerHp        Int?
-  exteriorColor  String
-  interiorColor  String
-  vin            String?        @unique
-  status         VehicleStatus  @default(AVAILABLE)
-  isFeatured     Boolean        @default(false)
-  specifications Json?
-  descriptionEn  String?
-  descriptionAr  String?
-  images         VehicleImage[]
-  inquiries      Inquiry[]
-  appointments   Appointment[]
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  price              Decimal?       @db.Decimal(12, 2)
+  isPriceOnRequest   Boolean        @default(false)
+  currency           String         @default("USD")
+  mileage            Int            @default(0)
+  mileageUnit        String         @default("km")
+  bodyType           BodyType
+  fuelType           FuelType
+  transmission       Transmission
+  drivetrain         String?
+  engineSize         String?
+  powerHp            Int?
+  exteriorColor      String
+  interiorColor      String
+  vin                String?        @unique
+  status             VehicleStatus  @default(AVAILABLE)
+  isFeatured         Boolean        @default(false)
+  isPublished        Boolean        @default(false)
+  specifications     Json?
+  descriptionEn      String?
+  descriptionAr      String?
+  images             VehicleImage[]
+  inquiries          Inquiry[]
+  appointments       Appointment[]
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
 
   @@index([brandId])
-  @@index([status])
-  @@index([isFeatured])
+  @@index([isPublished, status])
+  @@index([isPublished, isFeatured])
   @@index([price])
 }
 

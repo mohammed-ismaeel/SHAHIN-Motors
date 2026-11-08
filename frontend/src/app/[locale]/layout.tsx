@@ -8,9 +8,9 @@ import { Footer } from '@/components/common/Footer';
 import '../globals.css';
 
 export const metadata: Metadata = {
-  title: 'ZTR Motors | Luxury Automotive Atelier',
-  description: 'Curated collection of prestige supercars and performance luxury vehicles.',
-  keywords: ['luxury cars', 'supercars', 'automotive', 'ztr motors', 'prestige vehicles'],
+  title: 'ZTR Motors | Official Automotive Showroom',
+  description: 'Premier automotive showroom presenting a comprehensive collection of luxury sedans, SUVs, family cars, and performance vehicles.',
+  keywords: ['automotive showroom', 'luxury cars', 'suvs', 'sedans', 'family cars', 'sports cars', 'ztr motors', 'syria automotive'],
 };
 
 export function generateStaticParams() {
@@ -37,7 +37,7 @@ export default async function LocaleLayout({
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <html lang={locale} dir={dir} className="dark">
+    <html lang={locale} dir={dir} className="dark scroll-smooth">
       <body className={`min-h-screen bg-obsidian-950 text-white antialiased flex flex-col ${locale === 'ar' ? 'font-arabic' : 'font-sans'}`}>
         <NextIntlClientProvider messages={messages} locale={locale}>
           <Header />
