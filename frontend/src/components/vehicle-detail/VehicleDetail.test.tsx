@@ -366,7 +366,7 @@ describe('Vehicle Detail Components & Specifications Safety', () => {
       });
 
       expect(metadata.title).toBe(
-        '2023 Mercedes-AMG GT Black Series (Track Edition) | ZTR Motors',
+        '2023 Mercedes-AMG GT Black Series (Track Edition) | SHAHIN Motors',
       );
       expect(metadata.title).not.toContain('DEV-TEST');
       expect(metadata.description).toBe(
@@ -391,7 +391,7 @@ describe('Vehicle Detail Components & Specifications Safety', () => {
       });
 
       expect(metadata.title).toBe(
-        '2024 Porsche 911 GT3 RS (Weissach Package) | زد تي آر موتورز',
+        '2024 Porsche 911 GT3 RS (Weissach Package) | شاهين موتورز',
       );
       expect(metadata.title).not.toContain('DEV-TEST');
       expect(metadata.description).toBe('بورشه 911 جي تي 3 آر إس للأداء الأقصى.');
@@ -414,7 +414,7 @@ describe('Vehicle Detail Components & Specifications Safety', () => {
       });
 
       expect(metadata.description).toBe(
-        'Explore the 2024 Porsche 911 GT3 RS (Weissach Package) available at ZTR Motors.',
+        'Explore the 2024 Porsche 911 GT3 RS (Weissach Package) available at SHAHIN Motors.',
       );
       expect(metadata.description).not.toContain('DEV-TEST');
     });

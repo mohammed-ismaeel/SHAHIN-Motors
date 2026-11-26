@@ -3,6 +3,7 @@ import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { getAlternateUrls } from '@/lib/seo';
 import {
   ChevronRight,
   ChevronLeft,
@@ -34,13 +35,19 @@ export async function generateMetadata({
 }: AboutPageProps): Promise<Metadata> {
   const common = await getTranslations({ locale, namespace: 'common' });
   const t = await getTranslations({ locale, namespace: 'about' });
+  const alternates = getAlternateUrls('/about', locale);
+
+  const title = `${t('title')} | ${common('brandName')}`;
+  const description = t('subtitle');
 
   return {
-    title: `${t('title')} | ${common('brandName')}`,
-    description: t('subtitle'),
+    title,
+    description,
+    alternates,
     openGraph: {
-      title: `${t('title')} | ${common('brandName')}`,
-      description: t('subtitle'),
+      title,
+      description,
+      url: alternates.canonical,
     },
   };
 }

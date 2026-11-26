@@ -1,24 +1,174 @@
-name: ztr-motors
+# ==============================================================================
+# SHAHIN Motors — Production Docker Compose Topology
+# Modular Monolith: Frontend, Admin, Backend, PostgreSQL 16, and Nginx Proxy
+# ==============================================================================
+
+name: shahin-motors
 
 services:
+  # ----------------------------------------------------------------------------
+  # 1. PostgreSQL Database Service
+  # ----------------------------------------------------------------------------
   postgres:
     image: postgres:16-alpine
-    container_name: ztr_postgres
+    container_name: shahin_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-ztr_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ztr_secret_password}
       POSTGRES_DB: ${POSTGRES_DB:-ztr_motors}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - ztr_pgdata:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ztr_user} -d ${POSTGRES_DB:-ztr_motors}"]
-      interval: 5s
+      interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 10s
+    networks:
+      - shahin_network
+    # In production, port 5432 is kept internal within the Docker network
+    # Uncomment ports below only for direct host database management if needed:
+    # ports:
+    #   - "127.0.0.1:5432:5432"
 
+  # ----------------------------------------------------------------------------
+  # 2. NestJS Backend API Service
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: shahin_backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      API_PREFIX: /api/v1
+      BUSINESS_TIMEZONE: ${BUSINESS_TIMEZONE:-Asia/Damascus}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ztr_user}:${POSTGRES_PASSWORD:-ztr_secret_password}@postgres:5432/${POSTGRES_DB:-ztr_motors}?schema=public
+      MEDIA_STORAGE_PATH: uploads
+      MEDIA_MAX_FILE_SIZE: ${MEDIA_MAX_FILE_SIZE:-10485760}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000,http://localhost:3001,http://localhost}
+      ADMIN_CORS_ORIGIN: ${ADMIN_CORS_ORIGIN:-http://localhost:3001,http://localhost}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-shahin_motors_access_jwt_super_secret_key_prod_32b}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-shahin_motors_refresh_jwt_super_secret_key_prod_32b}
+      JWT_ACCESS_EXPIRATION: ${JWT_ACCESS_EXPIRATION:-15m}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-7d}
+    volumes:
+      - media_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:4000/api/v1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - shahin_network
+
+  # ----------------------------------------------------------------------------
+  # 3. Public Next.js Frontend Service
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api/v1}
+        NEXT_PUBLIC_DEFAULT_LOCALE: en
+    container_name: shahin_frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: "0.0.0.0"
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api/v1}
+      NEXT_PUBLIC_DEFAULT_LOCALE: en
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - shahin_network
+
+  # ----------------------------------------------------------------------------
+  # 4. Admin Dashboard SPA Service (Vite + Nginx)
+  # ----------------------------------------------------------------------------
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    container_name: shahin_admin
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:80/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - shahin_network
+
+  # ----------------------------------------------------------------------------
+  # 5. Production Reverse Proxy Service (Nginx Gateway)
+  # ----------------------------------------------------------------------------
+  reverse-proxy:
+    image: nginx:1.27-alpine
+    container_name: shahin_proxy
+    restart: unless-stopped
+    ports:
+      - "${PROXY_HTTP_PORT:-80}:80"
+      - "${PROXY_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      frontend:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:80/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - shahin_network
+
+# ------------------------------------------------------------------------------
+# Persistent Docker Volumes
+# ------------------------------------------------------------------------------
 volumes:
-  ztr_pgdata:
+  # Persistent PostgreSQL database cluster data
+  postgres_data:
+    name: shahin_postgres_data
     driver: local
+
+  # Persistent vehicle and brand image uploads (survives container recreations)
+  media_uploads:
+    name: shahin_media_uploads
+    driver: local
+
+# ------------------------------------------------------------------------------
+# Isolated Internal Network
+# ------------------------------------------------------------------------------
+networks:
+  shahin_network:
+    name: shahin_internal_network
+    driver: bridge

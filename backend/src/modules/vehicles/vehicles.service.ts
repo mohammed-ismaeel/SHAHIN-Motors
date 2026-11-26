@@ -66,9 +66,14 @@ export class VehiclesService {
 
     // Strict publication & status enforcement for public inventory:
     // 1. Must be explicitly published
-    // 2. Status must be AVAILABLE or RESERVED (SOLD is excluded from public access)
+    // 2. Associated brand must be published
+    // 3. Status must be AVAILABLE or RESERVED (SOLD is excluded from public access)
     const where: Prisma.VehicleWhereInput = {
       isPublished: true,
+      brand: {
+        isPublished: true,
+        ...(query.brandSlug ? { slug: query.brandSlug } : {}),
+      },
     };
 
     if (query.status) {
@@ -79,10 +84,6 @@ export class VehiclesService {
 
     if (query.isFeatured !== undefined) {
       where.isFeatured = query.isFeatured;
-    }
-
-    if (query.brandSlug) {
-      where.brand = { slug: query.brandSlug };
     }
 
     if (query.bodyType) {
@@ -163,6 +164,7 @@ export class VehiclesService {
       where: {
         id,
         isPublished: true,
+        brand: { isPublished: true },
         status: { in: [VehicleStatus.AVAILABLE, VehicleStatus.RESERVED] },
       },
       include: {

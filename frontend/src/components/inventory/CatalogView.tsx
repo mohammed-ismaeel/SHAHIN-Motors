@@ -76,33 +76,51 @@ export function CatalogView({
   const [isLoading, setIsLoading] = useState<boolean>(!initialData && !initialError);
   const [error, setError] = useState<string | null>(initialError);
 
-  // Request sequencing and unmount guards to prevent race conditions
+  // Request sequencing, cancellation, and unmount guards
   const requestIdRef = useRef(0);
   const isMountedRef = useRef(true);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      // Invalidate any in-flight requests on unmount
+      // Invalidate and cancel any in-flight requests on unmount
       requestIdRef.current += 1;
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
     };
   }, []);
 
   const loadVehicles = useCallback(
     async (currentFilters: VehicleQueryParams) => {
+      // Abort previous in-flight request if any
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
       const currentReqId = ++requestIdRef.current;
       setIsLoading(true);
       setError(null);
 
       try {
-        const result = await getVehicles(currentFilters, { cache: 'no-store' });
+        const result = await getVehicles(currentFilters, {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
         // Only update state if this request is still the latest and component is mounted
         if (isMountedRef.current && currentReqId === requestIdRef.current) {
           setData(result);
           setIsLoading(false);
         }
       } catch (err: unknown) {
+        // Silently ignore aborted requests as newer request is already underway
+        if (err instanceof Error && (err.name === 'AbortError' || err.message.includes('aborted'))) {
+          return;
+        }
         if (isMountedRef.current && currentReqId === requestIdRef.current) {
           const message =
             err instanceof Error ? err.message : spotlight('errorGeneric');
@@ -338,11 +356,12 @@ export function CatalogView({
               data-testid="catalog-grid"
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
-              {data.items.map((vehicle) => (
+              {data.items.map((vehicle, idx) => (
                 <VehicleCard
                   key={vehicle.id}
                   vehicle={vehicle}
                   locale={locale}
+                  priority={idx === 0}
                   inquiryHref={`/${locale}#inquiries`}
                 />
               ))}

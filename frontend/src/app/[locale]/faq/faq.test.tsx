@@ -118,7 +118,7 @@ describe('FaqPage Route Integration Tests', () => {
     expect(screen.getByText('Can I request multiple vehicles or a specific bespoke configuration?')).toBeInTheDocument();
     expect(screen.getByText('Does a Special Vehicle Orders inquiry guarantee supply or delivery?')).toBeInTheDocument();
     expect(screen.getByText('What should I include in a preliminary special-order inquiry?')).toBeInTheDocument();
-    expect(screen.getByText('How can I contact ZTR Motors if I need more information?')).toBeInTheDocument();
+    expect(screen.getByText('How can I contact SHAHIN Motors if I need more information?')).toBeInTheDocument();
 
     // Verify bottom CTA card
     expect(screen.getByTestId('faq-cta-card')).toBeInTheDocument();

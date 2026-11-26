@@ -19,8 +19,8 @@ export function Footer() {
             <Link href="/" className="inline-flex items-center gap-3 group focus:outline-none">
               <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded border border-white/15 bg-black transition-all group-hover:border-racing-red/60">
                 <Image
-                  src="/brand/logo.jpg"
-                  alt="ZTR Motors Official Logo"
+                  src="/brand/logo.png"
+                  alt="SHAHIN Motors Official Logo"
                   width={36}
                   height={36}
                   className="object-contain"
@@ -28,7 +28,7 @@ export function Footer() {
               </div>
               <div className="flex flex-col">
                 <span className="text-base font-black tracking-widest text-white uppercase font-sans">
-                  <span className="text-racing-red">ZTR</span>{' '}
+                  <span className="text-racing-red">SHAHIN</span>{' '}
                   <span className="text-chrome">MOTORS</span>
                 </span>
                 <span className="text-xs uppercase tracking-[0.2em] text-titanium-muted">

@@ -38,7 +38,7 @@ describe('Header Navigation Component', () => {
     renderHeader('en');
 
     // Brand logo & title
-    expect(screen.getByAltText('ZTR Motors Official Logo')).toBeInTheDocument();
+    expect(screen.getByAltText('SHAHIN Motors Official Logo')).toBeInTheDocument();
     expect(screen.getByText('MOTORS')).toBeInTheDocument();
 
     // 6 primary destinations in desktop navigation

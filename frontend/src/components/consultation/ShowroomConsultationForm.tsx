@@ -58,8 +58,10 @@ export function ShowroomConsultationForm({
   const t = useTranslations('consultation');
   const isRtl = locale === 'ar';
 
-  // Compute minimum selectable date (today in local format YYYY-MM-DD)
-  const todayString = new Date().toISOString().split('T')[0];
+  // Compute minimum selectable date (today in Asia/Damascus format YYYY-MM-DD)
+  const todayString = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Damascus',
+  }).format(new Date());
 
   const defaultTimeSlot = t('timeSlots.slot1');
 
@@ -122,8 +124,8 @@ export function ShowroomConsultationForm({
     setIsSubmitting(true);
 
     try {
-      // Convert YYYY-MM-DD date string to ISO 8601 string expected by backend
-      const isoDate = new Date(`${formData.appointmentDate.trim()}T10:00:00.000Z`).toISOString();
+      // Convert YYYY-MM-DD date string to ISO 8601 string expected by backend (Damascus midday: 09:00:00Z)
+      const isoDate = new Date(`${formData.appointmentDate.trim()}T09:00:00.000Z`).toISOString();
 
       await submitAppointment({
         customerName: formData.customerName,

@@ -19,6 +19,11 @@ export interface VehicleImage {
   altText: string | null;
   isPrimary: boolean;
   sortOrder: number;
+  width?: number | null;
+  height?: number | null;
+  fileSize?: number | null;
+  mimeType?: string | null;
+  variants?: Record<string, unknown> | null;
 }
 
 export interface Vehicle {

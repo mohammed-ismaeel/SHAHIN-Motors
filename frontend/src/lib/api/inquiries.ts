@@ -7,7 +7,7 @@ import { env } from '../env';
 export type PreferredContactMethod = 'EMAIL' | 'PHONE' | 'WHATSAPP';
 
 /**
- * Appointment consultation types supported by the ZTR Motors concierge.
+ * Appointment consultation types supported by the SHAHIN Motors concierge.
  * Matches Prisma AppointmentType enum.
  */
 export type AppointmentType = 'TEST_DRIVE' | 'SHOWROOM_CONSULTATION' | 'TRADE_IN_VALUATION';

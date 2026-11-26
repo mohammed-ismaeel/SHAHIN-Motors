@@ -74,4 +74,34 @@ describe('AppController (e2e)', () => {
         expect(res.body.statusCode).toBe(400);
       });
   });
+
+  it('/api/v1/auth/me (GET - unauthenticated rejected)', () => {
+    return request(app.getHttpServer())
+      .get('/api/v1/auth/me')
+      .expect(401)
+      .expect((res: Response) => {
+        expect(res.body.success).toBe(false);
+        expect(res.body.statusCode).toBe(401);
+      });
+  });
+
+  it('/api/v1/admin/me (GET - unauthenticated rejected)', () => {
+    return request(app.getHttpServer())
+      .get('/api/v1/admin/me')
+      .expect(401)
+      .expect((res: Response) => {
+        expect(res.body.success).toBe(false);
+        expect(res.body.statusCode).toBe(401);
+      });
+  });
+
+  it('/api/v1/auth/logout (POST - clears session)', () => {
+    return request(app.getHttpServer())
+      .post('/api/v1/auth/logout')
+      .expect(200)
+      .expect((res: Response) => {
+        expect(res.body.success).toBe(true);
+        expect(res.body.data.message).toBe('Logged out successfully');
+      });
+  });
 });

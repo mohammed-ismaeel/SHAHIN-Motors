@@ -1,6 +1,6 @@
 {
   "common": {
-    "brandName": "ZTR Motors",
+    "brandName": "SHAHIN Motors",
     "showroom": "Automotive Showroom",
     "tagline": "Precision Engineering. Refined Luxury. Enduring Distinction.",
     "language": "Language",
@@ -20,7 +20,11 @@
     "mileage": "Mileage",
     "transmission": "Transmission",
     "fuel": "Powertrain",
-    "year": "Year"
+    "year": "Year",
+    "loading": "Loading...",
+    "loadingCatalog": "Loading prestige collection...",
+    "loadingDetails": "Loading vehicle specifications...",
+    "loadingBrands": "Loading automotive marques..."
   },
   "nav": {
     "home": "Home",
@@ -57,7 +61,7 @@
   },
   "services": {
     "badge": "Client Services",
-    "title": "The ZTR Motors Standard",
+    "title": "The SHAHIN Motors Standard",
     "subtitle": "Tailored automotive services rooted in transparency, discretion, and professional guidance.",
     "service1Title": "Private Viewings & Consultations",
     "service1Desc": "Dedicated one-on-one appointments in our private showroom environment or discreetly arranged at your convenience.",
@@ -75,7 +79,7 @@
   "consultation": {
     "badge": "Concierge Appointments",
     "title": "Request a Showroom Consultation",
-    "subtitle": "Experience the ZTR Motors showroom in person. Select your preferred consultation type, date, and time window. Our concierge will review availability and contact you to confirm arrangements.",
+    "subtitle": "Experience the SHAHIN Motors showroom in person. Select your preferred consultation type, date, and time window. Our concierge will review availability and contact you to confirm arrangements.",
     "typeLabel": "Appointment Type",
     "types": {
       "SHOWROOM_CONSULTATION": "Showroom Consultation",
@@ -333,7 +337,7 @@
       "badge": "Institutional & Fleet Procurement",
       "title": "Special Vehicle Orders",
       "subtitle": "A dedicated consultation service for enterprises, institutions, and individual clients requiring multiple vehicles, family fleets, or specific configurations.",
-      "intro": "ZTR Motors assists organizations and individuals seeking specialized automotive acquisitions that exceed standard showroom allocations. Whether your requirement involves multiple units of a specific model (such as executive SUVs or family vehicles) or custom factory specifications, our team conducts preliminary feasibility assessments.",
+      "intro": "SHAHIN Motors assists organizations and individuals seeking specialized automotive acquisitions that exceed standard showroom allocations. Whether your requirement involves multiple units of a specific model (such as executive SUVs or family vehicles) or custom factory specifications, our team conducts preliminary feasibility assessments.",
       "scopeTitle": "Order Parameters & Specifications Considered",
       "scopeDescription": "During preliminary discussions, clients may outline requirements across key operational parameters:",
       "params": {
@@ -385,7 +389,7 @@
       "a8": "No. Submitting an expression of interest for special vehicle orders is an initial inquiry only. It does not constitute an accepted order, purchase contract, confirmed sourcing, or guaranteed delivery date.",
       "q9": "What should I include in a preliminary special-order inquiry?",
       "a9": "You may include the desired make, model, quantity, preferred year range, required specifications, and target timeframe. Please do not submit classified data, national identity documents, or banking credentials in preliminary inquiries.",
-      "q10": "How can I contact ZTR Motors if I need more information?",
+      "q10": "How can I contact SHAHIN Motors if I need more information?",
       "a10": "You can request a private showroom consultation or submit an inquiry using the consultation form on our homepage or the inquiry modal on any vehicle page."
     },
     "moreQuestionsTitle": "Still Have Questions?",
@@ -393,13 +397,13 @@
     "moreQuestionsAction": "Request a Consultation"
   },
   "about": {
-    "badge": "About ZTR Motors",
+    "badge": "About SHAHIN Motors",
     "title": "Curators of Precision Engineering & Automotive Mastery",
     "subtitle": "A premier automotive destination presenting a comprehensive collection of luxury sedans, versatile SUVs, family cars, and performance vehicles, aspiring to set a new benchmark of excellence in Syria's automotive market.",
     "breadcrumbHome": "Home",
     "breadcrumbAbout": "The Showroom",
     "introHeading": "The Showroom Philosophy",
-    "introParagraph1": "ZTR Motors is founded upon a commitment to automotive excellence, technical integrity, and refined customer service. Our showroom connects drivers, families, and automotive enthusiasts with exceptional vehicles spanning diverse categories—from refined daily sedans and commanding SUVs to distinguished sports and luxury automobiles.",
+    "introParagraph1": "SHAHIN Motors is founded upon a commitment to automotive excellence, technical integrity, and refined customer service. Our showroom connects drivers, families, and automotive enthusiasts with exceptional vehicles spanning diverse categories—from refined daily sedans and commanding SUVs to distinguished sports and luxury automobiles.",
     "introParagraph2": "Our philosophy centers on quality, transparency, and welcoming automotive choice. Every vehicle in our showroom is presented with accurate specifications, verified availability status, and personalized consultation pathways to help every client find the ideal vehicle for their lifestyle and needs.",
     "approachHeading": "Our Customer-Centric Approach",
     "approachSubheading": "A transparent, discrete pathway guiding clients from initial discovery to private acquisition.",
@@ -444,7 +448,7 @@
   },
   "contact": {
     "badge": "Client Inquiries",
-    "title": "Connect with ZTR Motors",
+    "title": "Connect with SHAHIN Motors",
     "subtitle": "Discover our established pathways for private showroom consultations, vehicle inquiries, and bespoke customer assistance.",
     "breadcrumbHome": "Home",
     "breadcrumbContact": "Inquiries",

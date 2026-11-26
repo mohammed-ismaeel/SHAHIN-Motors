@@ -144,7 +144,7 @@ describe('ShowroomConsultationForm', () => {
         email: 'alexander@example.com',
         phone: '+1 555-0199',
         type: 'SHOWROOM_CONSULTATION',
-        appointmentDate: '2026-11-10T10:00:00.000Z',
+        appointmentDate: '2026-11-10T09:00:00.000Z',
         timeSlot: 'Morning (10:00 AM – 12:00 PM)',
         notes: null,
         status: 'REQUESTED',
@@ -179,7 +179,7 @@ describe('ShowroomConsultationForm', () => {
           email: 'alexander@example.com',
           phone: '+1 555-0199',
           type: 'SHOWROOM_CONSULTATION',
-          appointmentDate: '2026-11-10T10:00:00.000Z',
+          appointmentDate: '2026-11-10T09:00:00.000Z',
           timeSlot: 'Morning (10:00 AM – 12:00 PM)',
           vehicleId: undefined, // omitted because no vehicle was selected
           notes: undefined, // omitted because notes were empty
@@ -204,7 +204,7 @@ describe('ShowroomConsultationForm', () => {
         email: 'catherine@example.com',
         phone: '+1 555-9876',
         type: 'TEST_DRIVE',
-        appointmentDate: '2026-11-12T10:00:00.000Z',
+        appointmentDate: '2026-11-12T09:00:00.000Z',
         timeSlot: 'Afternoon (3:00 PM – 5:00 PM)',
         notes: 'Please ensure car is prepped with track tires.',
         status: 'REQUESTED',

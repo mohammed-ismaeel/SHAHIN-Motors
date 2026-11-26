@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --background: #050608;
+    --foreground: #f8fafc;
+    --racing-red: #e11d2a;
+    --racing-red-hover: #f83b47;
+    --chrome-silver: #e2e8f0;
+    --carbon: #101216;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+
+  html[dir="rtl"] {
+    font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+  }
+
+  html[dir="ltr"] {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Global Form Controls Normalization for Dark Theme */
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+    color: #f8fafc;
+    background-color: #101216;
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748b; /* titanium-subtle */
+  }
+
+  /* Dropdown Options Normalization (Ensures popup background is dark and text is crisp white) */
+  select option {
+    background-color: #0a0c10; /* obsidian-900 */
+    color: #f8fafc;
+  }
+
+  /* WebKit / Chromium Date Picker Indicator */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+    cursor: pointer;
+  }
+
+  /* Chromium/WebKit Autofill Normalization */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: #f8fafc !important;
+    -webkit-box-shadow: 0 0 0px 1000px #101216 inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+    caret-color: #f8fafc !important;
+  }
+}
+
+/* Custom Automotive Gradients and Glassmorphism */
+.glass-panel {
+  background: rgba(16, 18, 22, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.metallic-silver-text {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 40%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.racing-red-text {
+  background: linear-gradient(135deg, #ffffff 0%, #f83b47 25%, #e11d2a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Automotive scrollbar matching public website */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050608;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #181c24;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e11d2a;
+}

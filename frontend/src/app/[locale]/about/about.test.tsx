@@ -53,7 +53,7 @@ describe('AboutPage Route Integration Tests', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /Curators of Precision Engineering & Automotive Mastery/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText('About ZTR Motors')).toBeInTheDocument();
+    expect(screen.getByText('About SHAHIN Motors')).toBeInTheDocument();
 
     // 2. Showroom Philosophy
     expect(screen.getByText('The Showroom Philosophy')).toBeInTheDocument();
@@ -101,7 +101,7 @@ describe('AboutPage Route Integration Tests', () => {
     expect(screen.getByTestId('about-page')).toBeInTheDocument();
     expect(screen.getByText('الرئيسية')).toBeInTheDocument();
     expect(screen.getByText('عن الصالة')).toBeInTheDocument();
-    expect(screen.getByText('عن زد تي آر موتورز')).toBeInTheDocument();
+    expect(screen.getByText('عن شاهين موتورز')).toBeInTheDocument();
     expect(screen.getByText('رواد الهندسة الدقيقة والتميز في عالم السيارات')).toBeInTheDocument();
     expect(screen.getByText('فلسفة صالة العرض')).toBeInTheDocument();
     expect(screen.getByText('نهجنا في خدمة العملاء')).toBeInTheDocument();
@@ -128,13 +128,13 @@ describe('AboutPage Route Integration Tests', () => {
   it('generates localized metadata without development fixtures', async () => {
     const metadataEn = await generateAboutMetadata({ params: { locale: 'en' } });
     expect(metadataEn.title).toContain('Curators of Precision Engineering & Automotive Mastery');
-    expect(metadataEn.title).toContain('ZTR Motors');
+    expect(metadataEn.title).toContain('SHAHIN Motors');
     expect(metadataEn.description).toBeDefined();
     expect(metadataEn.title).not.toContain('[DEV-TEST]');
 
     const metadataAr = await generateAboutMetadata({ params: { locale: 'ar' } });
     expect(metadataAr.title).toContain('رواد الهندسة الدقيقة والتميز في عالم السيارات');
-    expect(metadataAr.title).toContain('زد تي آر موتورز');
+    expect(metadataAr.title).toContain('شاهين موتورز');
     expect(metadataAr.title).not.toContain('[DEV-TEST]');
   });
 });

@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppointmentsService } from './appointments.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { TimezoneService } from '../../common/timezone/timezone.service';
+import { ConfigService } from '@nestjs/config';
 import { BadRequestException } from '@nestjs/common';
 import { AppointmentType } from '@prisma/client';
 
@@ -15,7 +17,7 @@ describe('AppointmentsService', () => {
     email: 'catherine@example.com',
     phone: '+1 555-9876',
     type: AppointmentType.TEST_DRIVE,
-    appointmentDate: new Date('2026-11-05T10:00:00Z'),
+    appointmentDate: new Date('2027-11-05T10:00:00Z'),
     timeSlot: '10:00 AM - 11:30 AM',
     notes: 'Please prepare the vehicle in Arctic Grey',
     status: 'REQUESTED',
@@ -27,6 +29,16 @@ describe('AppointmentsService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AppointmentsService,
+        TimezoneService,
+        {
+          provide: ConfigService,
+          useValue: {
+            get: jest.fn().mockImplementation((key: string) => {
+              if (key === 'businessTimezone') return 'Asia/Damascus';
+              return undefined;
+            }),
+          },
+        },
         {
           provide: PrismaService,
           useValue: {
@@ -61,7 +73,7 @@ describe('AppointmentsService', () => {
       email: 'catherine@example.com',
       phone: '+1 555-9876',
       type: AppointmentType.TEST_DRIVE,
-      appointmentDate: '2026-11-05T10:00:00Z',
+      appointmentDate: '2027-11-05T10:00:00Z',
       timeSlot: '10:00 AM - 11:30 AM',
       notes: 'Please prepare the vehicle in Arctic Grey',
     });
@@ -78,7 +90,7 @@ describe('AppointmentsService', () => {
         email: 'catherine@example.com',
         phone: '+1 555-9876',
         type: AppointmentType.TEST_DRIVE,
-        appointmentDate: '2026-11-05T10:00:00Z',
+        appointmentDate: '2027-11-05T10:00:00Z',
         timeSlot: '10:00 AM - 11:30 AM',
       }),
     ).rejects.toThrow(BadRequestException);

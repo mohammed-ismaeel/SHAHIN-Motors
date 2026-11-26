@@ -119,8 +119,13 @@ export function FeaturedInventory({
   // 4. SUCCESS STATE (Real Vehicle Cards)
   return (
     <div data-testid="inventory-grid" className="grid grid-cols-1 md:grid-cols-3 gap-8">
-      {vehicles.map((vehicle) => (
-        <VehicleCard key={vehicle.id} vehicle={vehicle} locale={locale} />
+      {vehicles.map((vehicle, idx) => (
+        <VehicleCard
+          key={vehicle.id}
+          vehicle={vehicle}
+          locale={locale}
+          priority={idx === 0}
+        />
       ))}
     </div>
   );

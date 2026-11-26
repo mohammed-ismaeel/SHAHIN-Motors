@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
-import { getVehicleById } from '@/lib/api/vehicles';
+import { getCachedVehicleById } from '@/lib/api/vehicles-server';
 import { VehicleGallery } from '@/components/vehicle-detail/VehicleGallery';
 import { VehicleSpecsGrid } from '@/components/vehicle-detail/VehicleSpecsGrid';
 import { VehicleInquiryCard } from '@/components/vehicle-detail/VehicleInquiryCard';
@@ -9,6 +9,7 @@ import { Link } from '@/i18n/routing';
 import { ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { sanitizeMetadataText } from '@/lib/metadata-utils';
+import { getAlternateUrls } from '@/lib/seo';
 
 interface VehicleDetailPageProps {
   params: {
@@ -23,7 +24,7 @@ export async function generateMetadata({
   const common = await getTranslations({ locale, namespace: 'common' });
 
   try {
-    const vehicle = await getVehicleById(id, { next: { revalidate: 30 } });
+    const vehicle = await getCachedVehicleById(id);
     if (!vehicle) {
       return {
         title: `Vehicle Not Found | ${common('brandName')}`,
@@ -57,19 +58,25 @@ export async function generateMetadata({
         ? `استكشف ${vehicleHeading} المتاحة لدى ${common('brandName')}.`
         : `Explore the ${vehicleHeading} available at ${common('brandName')}.`);
 
+    const alternates = getAlternateUrls(`/inventory/${id}`, locale);
+
     return {
       title,
       description,
+      alternates,
       openGraph: {
         title,
         description,
+        url: alternates.canonical,
         images: vehicle.primaryImage?.url ? [{ url: vehicle.primaryImage.url }] : [],
       },
     };
   } catch {
+    const alternates = getAlternateUrls(`/inventory/${id}`, locale);
     return {
       title: `Prestige Inventory | ${common('brandName')}`,
       description: common('tagline'),
+      alternates,
     };
   }
 }
@@ -81,7 +88,7 @@ export default async function VehicleDetailPage({
 
   let vehicle;
   try {
-    vehicle = await getVehicleById(id, { next: { revalidate: 30 } });
+    vehicle = await getCachedVehicleById(id);
   } catch (err: unknown) {
     // If API failed or is unreachable, throw or handle
     throw err;

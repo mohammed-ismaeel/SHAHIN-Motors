@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { getBrands, VehicleBrand } from '@/lib/api/vehicles';
 import { BrandDirectoryView } from '@/components/brand/BrandDirectoryView';
+import { getAlternateUrls } from '@/lib/seo';
 
 interface BrandsPageProps {
   params: {
@@ -14,10 +15,20 @@ export async function generateMetadata({
 }: BrandsPageProps): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'brands' });
   const common = await getTranslations({ locale, namespace: 'common' });
+  const alternates = getAlternateUrls('/brands', locale);
+
+  const title = `${t('directoryTitle')} | ${common('brandName')}`;
+  const description = t('directorySubtitle');
 
   return {
-    title: `${t('directoryTitle')} | ${common('brandName')}`,
-    description: t('directorySubtitle'),
+    title,
+    description,
+    alternates,
+    openGraph: {
+      title,
+      description,
+      url: alternates.canonical,
+    },
   };
 }
 

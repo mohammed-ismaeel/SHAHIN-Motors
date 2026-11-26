@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { VehicleImage } from '@/lib/api/vehicles';
+import { getOptimizedImageUrl } from '@/lib/media';
 import { Car, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface VehicleGalleryProps {
@@ -80,7 +81,7 @@ export function VehicleGallery({ images = [], vehicleTitle }: VehicleGalleryProp
       <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden border border-white/10 bg-black group shadow-luxury-card">
         {currentImage && !isCurrentFailed ? (
           <Image
-            src={currentImage.url}
+            src={getOptimizedImageUrl(currentImage.url, 'large')}
             alt={currentImage.altText || `${vehicleTitle} - Photo ${activeIndex + 1}`}
             fill
             priority={activeIndex === 0}
@@ -154,7 +155,7 @@ export function VehicleGallery({ images = [], vehicleTitle }: VehicleGalleryProp
                 }`}
               >
                 <Image
-                  src={img.url}
+                  src={getOptimizedImageUrl(img.url, 'thumb')}
                   alt={img.altText || `${vehicleTitle} Thumbnail ${idx + 1}`}
                   fill
                   sizes="120px"

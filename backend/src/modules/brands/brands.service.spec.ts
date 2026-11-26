@@ -28,6 +28,26 @@ describe('BrandsService', () => {
           useValue: {
             brand: {
               findMany: jest.fn().mockResolvedValue([mockBrand]),
+              findFirst: jest
+                .fn()
+                .mockImplementation(
+                  ({ where }: { where: { slug: string; isPublished?: boolean } }) => {
+                    if (where.slug === 'porsche') {
+                      return Promise.resolve({
+                        ...mockBrand,
+                        vehicles: [
+                          {
+                            id: 'v-1',
+                            model: '911',
+                            vin: 'SECRET-VIN-1234',
+                            images: [],
+                          },
+                        ],
+                      });
+                    }
+                    return Promise.resolve(null);
+                  },
+                ),
               findUnique: jest.fn().mockImplementation(({ where }: { where: { slug: string } }) => {
                 if (where.slug === 'porsche') {
                   return Promise.resolve({ ...mockBrand, vehicles: [] });
@@ -55,12 +75,15 @@ describe('BrandsService', () => {
     expect(prisma.brand.findMany).toHaveBeenCalled();
   });
 
-  it('should return brand by slug', async () => {
+  it('should return brand by slug and sanitize vin from nested vehicles', async () => {
     const brand = await service.findBySlug('porsche');
     expect(brand.slug).toBe('porsche');
+    expect(brand.vehicles).toHaveLength(1);
+    expect(brand.vehicles[0].model).toBe('911');
+    expect(brand.vehicles[0]).not.toHaveProperty('vin');
   });
 
-  it('should throw NotFoundException if brand slug is not found', async () => {
+  it('should throw NotFoundException if brand slug is not found or unpublished', async () => {
     await expect(service.findBySlug('unknown-brand')).rejects.toThrow(NotFoundException);
   });
 });

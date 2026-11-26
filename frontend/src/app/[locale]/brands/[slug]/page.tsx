@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
-import { getBrands, getVehicles } from '@/lib/api/vehicles';
+import { getVehicles } from '@/lib/api/vehicles';
+import { getCachedBrands } from '@/lib/api/vehicles-server';
 import { VehicleCard } from '@/components/inventory/VehicleCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/routing';
 import { sanitizeMetadataText } from '@/lib/metadata-utils';
+import { getAlternateUrls } from '@/lib/seo';
 import {
   ChevronRight,
   ChevronLeft,
@@ -31,13 +33,16 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'brands' });
 
   try {
-    const brands = await getBrands({ next: { revalidate: 300 } });
+    const brands = await getCachedBrands();
     const brand = brands.find((b) => b.slug.toLowerCase() === slug.toLowerCase());
+
+    const alternates = getAlternateUrls(`/brands/${slug}`, locale);
 
     if (!brand) {
       return {
         title: `${t('notFoundTitle')} | ${common('brandName')}`,
         description: t('notFoundSubtitle'),
+        alternates,
       };
     }
 
@@ -55,15 +60,19 @@ export async function generateMetadata({
     return {
       title,
       description,
+      alternates,
       openGraph: {
         title,
         description,
+        url: alternates.canonical,
       },
     };
   } catch {
+    const alternates = getAlternateUrls(`/brands/${slug}`, locale);
     return {
       title: `${common('brandName')}`,
       description: common('tagline'),
+      alternates,
     };
   }
 }
@@ -79,7 +88,7 @@ export default async function BrandDetailPage({
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   // 1. Resolve brand metadata using the public brand-list API
-  const brands = await getBrands({ next: { revalidate: 300 } });
+  const brands = await getCachedBrands();
   const brand = brands.find((b) => b.slug.toLowerCase() === slug.toLowerCase());
 
   if (!brand) {

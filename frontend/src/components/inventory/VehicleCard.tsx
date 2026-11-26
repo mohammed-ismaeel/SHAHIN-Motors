@@ -8,15 +8,22 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Vehicle } from '@/lib/api/vehicles';
+import { getOptimizedImageUrl } from '@/lib/media';
 import { Car, Gauge } from 'lucide-react';
 
 interface VehicleCardProps {
   vehicle: Vehicle;
   locale: string;
   inquiryHref?: string;
+  priority?: boolean;
 }
 
-export function VehicleCard({ vehicle, locale, inquiryHref = '#inquiries' }: VehicleCardProps) {
+export function VehicleCard({
+  vehicle,
+  locale,
+  inquiryHref = '#inquiries',
+  priority = false,
+}: VehicleCardProps) {
   const common = useTranslations('common');
   const spotlight = useTranslations('spotlight');
   const [imageError, setImageError] = useState(false);
@@ -66,12 +73,20 @@ export function VehicleCard({ vehicle, locale, inquiryHref = '#inquiries' }: Veh
 
   const hasSpecs = Boolean(formattedMileage || formattedTransmission || formattedPowertrain);
 
-  // Image resolution: Use real primary image URL if valid and not errored
+  // Image resolution: Use optimized medium variant URL if valid and not errored
   const rawImageUrl = vehicle.primaryImage?.url || (vehicle.images && vehicle.images[0]?.url) || null;
-  const hasValidImage = Boolean(rawImageUrl && !imageError);
+  const optimizedImageUrl = rawImageUrl ? getOptimizedImageUrl(rawImageUrl, 'medium') : null;
+  const hasValidImage = Boolean(optimizedImageUrl && !imageError);
+  const vehicleTitle = `${vehicle.brand.name} ${vehicle.model}${
+    vehicle.year ? ` (${vehicle.year})` : ''
+  }`;
+  const imageAltText = vehicle.primaryImage?.altText || vehicleTitle;
 
   return (
-    <Card className="overflow-hidden border-white/10 bg-obsidian-900 hover:border-racing-red/50 transition-all duration-300 group flex flex-col justify-between">
+    <Card
+      data-testid="vehicle-card"
+      className="overflow-hidden border-white/10 bg-obsidian-900 hover:border-racing-red/50 transition-all duration-300 group flex flex-col justify-between"
+    >
       <div>
         {/* Visual Container (Linked to Vehicle Detail) */}
         <Link
@@ -80,10 +95,11 @@ export function VehicleCard({ vehicle, locale, inquiryHref = '#inquiries' }: Veh
         >
           {hasValidImage ? (
             <Image
-              src={rawImageUrl!}
-              alt={`${vehicle.brand.name} ${vehicle.model}`}
+              src={optimizedImageUrl!}
+              alt={imageAltText}
               fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              priority={priority}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
               onError={() => setImageError(true)}
             />

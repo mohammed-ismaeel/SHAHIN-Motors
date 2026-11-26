@@ -4,6 +4,7 @@ import { Link } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FaqAccordion, FaqItem } from '@/components/faq/FaqAccordion';
+import { getAlternateUrls } from '@/lib/seo';
 import {
   ChevronRight,
   ChevronLeft,
@@ -24,13 +25,19 @@ export async function generateMetadata({
 }: FaqPageProps): Promise<Metadata> {
   const common = await getTranslations({ locale, namespace: 'common' });
   const t = await getTranslations({ locale, namespace: 'faq' });
+  const alternates = getAlternateUrls('/faq', locale);
+
+  const title = `${t('title')} | ${common('brandName')}`;
+  const description = t('subtitle');
 
   return {
-    title: `${t('title')} | ${common('brandName')}`,
-    description: t('subtitle'),
+    title,
+    description,
+    alternates,
     openGraph: {
-      title: `${t('title')} | ${common('brandName')}`,
-      description: t('subtitle'),
+      title,
+      description,
+      url: alternates.canonical,
     },
   };
 }

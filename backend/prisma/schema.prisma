@@ -37,7 +37,9 @@ enum BodyType {
 enum InquiryStatus {
   PENDING
   CONTACTED
+  IN_PROGRESS
   RESOLVED
+  CLOSED
 }
 
 enum AppointmentType {
@@ -60,11 +62,12 @@ model Brand {
   country     String
   logoUrl     String?
   description String?
+  isPublished Boolean   @default(true)
   vehicles    Vehicle[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  @@index([slug])
+  @@index([isPublished])
 }
 
 model Vehicle {
@@ -104,6 +107,8 @@ model Vehicle {
   @@index([isPublished, status])
   @@index([isPublished, isFeatured])
   @@index([price])
+  @@index([isPublished, status, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
 }
 
 model VehicleImage {
@@ -111,12 +116,20 @@ model VehicleImage {
   vehicleId String
   vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
   url       String
+  filename  String?
   altText   String?
   isPrimary Boolean  @default(false)
   sortOrder Int      @default(0)
+  width     Int?
+  height    Int?
+  fileSize  Int?
+  mimeType  String?
+  variants  Json?
   createdAt DateTime @default(now())
 
   @@index([vehicleId])
+  @@index([vehicleId, isPrimary(sort: Desc), sortOrder(sort: Asc)])
+  @@index([filename])
 }
 
 model Inquiry {
@@ -129,11 +142,14 @@ model Inquiry {
   message                String
   preferredContactMethod String        @default("EMAIL")
   status                 InquiryStatus @default(PENDING)
+  notes                  String?
   createdAt              DateTime      @default(now())
   updatedAt              DateTime      @updatedAt
 
   @@index([vehicleId])
   @@index([status])
+  @@index([createdAt])
+  @@index([status, createdAt(sort: Desc)])
 }
 
 model Appointment {
@@ -147,10 +163,25 @@ model Appointment {
   appointmentDate DateTime
   timeSlot        String
   notes           String?
+  internalNotes   String?
   status          AppointmentStatus @default(REQUESTED)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
   @@index([vehicleId])
   @@index([status])
+  @@index([appointmentDate])
+  @@index([createdAt])
+  @@index([status, appointmentDate(sort: Asc), createdAt(sort: Asc)])
+}
+
+model AdminUser {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("OWNER")
+  tokenVersion Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }

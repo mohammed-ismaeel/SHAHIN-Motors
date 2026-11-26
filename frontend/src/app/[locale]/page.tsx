@@ -1,5 +1,7 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -11,15 +13,45 @@ import {
   Search,
   CheckCircle2,
   Sparkles,
-  Info,
+  Car,
 } from 'lucide-react';
-import { getFeaturedVehicles, Vehicle } from '@/lib/api/vehicles';
+import {
+  getFeaturedVehicles,
+  getVehicles,
+  getBrands,
+  Vehicle,
+  VehicleBrand,
+} from '@/lib/api/vehicles';
 import { FeaturedInventory } from '@/components/inventory/FeaturedInventory';
 import { ShowroomConsultationForm } from '@/components/consultation/ShowroomConsultationForm';
+import { getOptimizedImageUrl } from '@/lib/media';
+import { getAlternateUrls } from '@/lib/seo';
 
 interface HomePageProps {
   params: {
     locale: string;
+  };
+}
+
+export async function generateMetadata({
+  params: { locale },
+}: HomePageProps): Promise<Metadata> {
+  const common = await getTranslations({ locale, namespace: 'common' });
+  const hero = await getTranslations({ locale, namespace: 'hero' });
+  const alternates = getAlternateUrls('/', locale);
+
+  const title = `${common('brandName')} | ${common('showroom')}`;
+  const description = hero('subheadline') || common('tagline');
+
+  return {
+    title,
+    description,
+    alternates,
+    openGraph: {
+      title,
+      description,
+      url: alternates.canonical,
+    },
   };
 }
 
@@ -29,11 +61,11 @@ export default async function HomePage({ params: { locale } }: HomePageProps) {
   const common = await getTranslations({ locale, namespace: 'common' });
   const spotlight = await getTranslations({ locale, namespace: 'spotlight' });
   const services = await getTranslations({ locale, namespace: 'services' });
-  const cta = await getTranslations({ locale, namespace: 'cta' });
+  const nav = await getTranslations({ locale, namespace: 'nav' });
   const isRtl = locale === 'ar';
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
-  // Pre-fetch live featured vehicles on the server with graceful fallback
+  // 1. Pre-fetch live featured vehicles on the server with graceful fallback
   let initialVehicles: Vehicle[] | undefined;
   let initialError: string | null = null;
   try {
@@ -42,14 +74,73 @@ export default async function HomePage({ params: { locale } }: HomePageProps) {
     initialError = err instanceof Error ? err.message : 'Unable to connect to vehicle inventory';
   }
 
-  const brands = [
-    { name: 'Porsche', country: 'Germany' },
-    { name: 'Ferrari', country: 'Italy' },
-    { name: 'Mercedes-AMG', country: 'Germany' },
-    { name: 'McLaren', country: 'United Kingdom' },
-    { name: 'Aston Martin', country: 'United Kingdom' },
-    { name: 'Lamborghini', country: 'Italy' },
-  ];
+  // 2. Deterministic showcase flagship selection:
+  // Rule:
+  // - Prefer the primary featured vehicle with AVAILABLE status
+  // - Fallback to any AVAILABLE vehicle in initialVehicles
+  // - Fallback to the first vehicle in initialVehicles
+  // - If initialVehicles is empty, query the latest available published vehicle
+  let showcaseVehicle: Vehicle | null = null;
+  if (initialVehicles && initialVehicles.length > 0) {
+    showcaseVehicle =
+      initialVehicles.find((v) => v.isFeatured && v.status === 'AVAILABLE') ||
+      initialVehicles.find((v) => v.status === 'AVAILABLE') ||
+      initialVehicles[0] ||
+      null;
+  }
+  if (!showcaseVehicle) {
+    try {
+      const fallbackData = await getVehicles({
+        limit: 1,
+        status: 'AVAILABLE',
+        sortBy: 'created_desc',
+      });
+      if (fallbackData.items && fallbackData.items.length > 0) {
+        showcaseVehicle = fallbackData.items[0];
+      }
+    } catch {
+      // Graceful fallback: showcaseVehicle remains null
+    }
+  }
+
+  // 3. Showcase price formatting
+  let formattedShowcasePrice: string | null = null;
+  if (showcaseVehicle) {
+    if (showcaseVehicle.isPriceOnRequest || !showcaseVehicle.price) {
+      formattedShowcasePrice = spotlight('priceOnRequest');
+    } else {
+      const numPrice = Number(showcaseVehicle.price);
+      if (isNaN(numPrice)) {
+        formattedShowcasePrice = spotlight('priceOnRequest');
+      } else {
+        try {
+          formattedShowcasePrice = new Intl.NumberFormat(locale, {
+            style: 'currency',
+            currency: showcaseVehicle.currency || 'USD',
+            maximumFractionDigits: 0,
+          }).format(numPrice);
+        } catch {
+          formattedShowcasePrice = `${showcaseVehicle.currency || 'USD'} ${numPrice.toLocaleString(locale)}`;
+        }
+      }
+    }
+  }
+
+  const rawShowcaseUrl =
+    showcaseVehicle?.primaryImage?.url ||
+    (showcaseVehicle?.images && showcaseVehicle.images[0]?.url) ||
+    null;
+  const showcaseImageUrl = rawShowcaseUrl
+    ? getOptimizedImageUrl(rawShowcaseUrl, 'large')
+    : null;
+
+  // 4. Pre-fetch live published marques from existing API
+  let publishedBrands: VehicleBrand[] = [];
+  try {
+    publishedBrands = await getBrands({ next: { revalidate: 60 } });
+  } catch {
+    publishedBrands = [];
+  }
 
   return (
     <div className="relative flex flex-col items-center justify-center overflow-hidden bg-obsidian-950 text-white">
@@ -57,9 +148,15 @@ export default async function HomePage({ params: { locale } }: HomePageProps) {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[500px] bg-gradient-to-b from-racing-red/10 via-transparent to-transparent blur-3xl pointer-events-none -z-10" />
 
       {/* 1. HERO SECTION */}
-      <section id="hero" className="w-full max-w-7xl px-6 sm:px-8 pt-16 sm:pt-24 pb-16 text-center flex flex-col items-center">
+      <section
+        id="hero"
+        className="w-full max-w-7xl px-6 sm:px-8 pt-16 sm:pt-24 pb-16 text-center flex flex-col items-center"
+      >
         {/* Heritage Badge */}
-        <Badge variant="default" className="mb-6 px-4 py-1.5 text-xs tracking-widest border-racing-red/40 bg-racing-red/10 text-racing-red font-medium">
+        <Badge
+          variant="default"
+          className="mb-6 px-4 py-1.5 text-xs tracking-widest border-racing-red/40 bg-racing-red/10 text-racing-red font-medium"
+        >
           <Sparkles className="h-3.5 w-3.5 mr-2 rtl:ml-2 rtl:mr-0 inline text-racing-red" />
           {t('badge')}
         </Badge>
@@ -74,14 +171,14 @@ export default async function HomePage({ params: { locale } }: HomePageProps) {
           {t('subheadline')}
         </p>
 
-        {/* Action Buttons with Real In-Page Anchors */}
+        {/* Action Buttons: Clean localized navigation */}
         <div className="flex flex-wrap items-center justify-center gap-4 mb-16">
-          <a href="#collection" className="focus:outline-none">
+          <Link href="/inventory" className="focus:outline-none">
             <Button variant="primary" size="lg" className="group shadow-glow-red">
               {t('exploreInventory')}
               <ArrowIcon className="h-4 w-4 ml-2 rtl:mr-2 rtl:ml-0 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
             </Button>
-          </a>
+          </Link>
           <a href="#inquiries" className="focus:outline-none">
             <Button variant="secondary" size="lg">
               {t('requestConsultation')}
@@ -89,40 +186,107 @@ export default async function HomePage({ params: { locale } }: HomePageProps) {
           </a>
         </div>
 
-        {/* Cinematic Studio Showcase Visual */}
+        {/* Cinematic Studio Showcase Visual (Dynamic Flagship Vehicle) */}
         <div className="relative w-full max-w-5xl rounded-none border border-white/10 bg-obsidian-900/80 p-2 sm:p-3 shadow-luxury-card backdrop-blur-md">
-          <div className="relative h-[280px] sm:h-[420px] md:h-[520px] w-full overflow-hidden bg-black">
-            <Image
-              src="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1920&q=85"
-              alt="ZTR Motors Showroom Showcase"
-              fill
-              priority
-              sizes="(max-width: 1280px) 100vw, 1200px"
-              className="object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
-            />
-            {/* Subtle Gradient Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-transparent to-black/30 pointer-events-none" />
+          {showcaseVehicle ? (
+            <Link
+              href={`/inventory/${showcaseVehicle.id}`}
+              className="group block relative h-[280px] sm:h-[420px] md:h-[520px] w-full overflow-hidden bg-black focus:outline-none focus:ring-1 focus:ring-racing-red"
+              aria-label={`${showcaseVehicle.brand.name} ${showcaseVehicle.model}`}
+            >
+              {showcaseImageUrl ? (
+                <Image
+                  src={showcaseImageUrl}
+                  alt={`${showcaseVehicle.brand.name} ${showcaseVehicle.model}`}
+                  fill
+                  priority
+                  sizes="(max-width: 1280px) 100vw, 1200px"
+                  className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center w-full h-full p-8 text-center bg-gradient-to-br from-obsidian-950 via-obsidian-900 to-black">
+                  <div className="h-16 w-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-4 text-racing-red">
+                    <Car className="h-8 w-8" />
+                  </div>
+                  <span className="text-sm uppercase tracking-widest text-titanium-muted font-mono">
+                    {spotlight('imagePending')}
+                  </span>
+                </div>
+              )}
 
-            {/* Spec Highlights Overlay Badge */}
-            <div className="absolute bottom-4 left-4 rtl:left-auto rtl:right-4 flex flex-wrap items-center gap-2 sm:gap-3 bg-obsidian-950/85 backdrop-blur-md border border-white/15 px-3 py-2 text-xs">
-              <span className="flex items-center gap-1.5 font-bold text-racing-red uppercase tracking-wider">
-                <Gauge className="h-3.5 w-3.5 text-racing-red" />
-                Featured Flagship
-              </span>
-              <span className="text-white/30">•</span>
-              <span className="text-chrome font-semibold">Porsche 911 GT3 RS</span>
-              <span className="text-white/30 hidden sm:inline">•</span>
-              <span className="text-titanium-muted hidden sm:inline">518 HP • 0-100 km/h: 3.2s</span>
+              {/* Subtle Gradient Overlays */}
+              <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-transparent to-black/30 pointer-events-none" />
+
+              {/* Spec Highlights Overlay Badge */}
+              <div className="absolute bottom-4 left-4 rtl:left-auto rtl:right-4 flex flex-wrap items-center gap-2 sm:gap-3 bg-obsidian-950/85 backdrop-blur-md border border-white/15 px-3 py-2 text-xs">
+                <span className="flex items-center gap-1.5 font-bold text-racing-red uppercase tracking-wider">
+                  <Gauge className="h-3.5 w-3.5 text-racing-red" />
+                  {common('featured')}
+                </span>
+                <span className="text-white/30">•</span>
+                <span className="text-chrome font-semibold">
+                  {showcaseVehicle.brand.name} {showcaseVehicle.model}
+                  {showcaseVehicle.trim ? ` ${showcaseVehicle.trim}` : ''}
+                </span>
+                {showcaseVehicle.year ? (
+                  <>
+                    <span className="text-white/30 hidden sm:inline">•</span>
+                    <span className="text-titanium-muted font-mono hidden sm:inline">
+                      {showcaseVehicle.year}
+                    </span>
+                  </>
+                ) : null}
+                {showcaseVehicle.powerHp ? (
+                  <>
+                    <span className="text-white/30 hidden sm:inline">•</span>
+                    <span className="text-titanium-muted hidden sm:inline">
+                      {showcaseVehicle.powerHp} HP
+                    </span>
+                  </>
+                ) : null}
+                {formattedShowcasePrice ? (
+                  <>
+                    <span className="text-white/30">•</span>
+                    <span className="text-chrome font-mono font-semibold">
+                      {formattedShowcasePrice}
+                    </span>
+                  </>
+                ) : null}
+              </div>
+            </Link>
+          ) : (
+            /* Premium Empty Showcase State */
+            <div className="relative h-[240px] sm:h-[340px] w-full overflow-hidden bg-gradient-to-br from-obsidian-950 via-obsidian-900 to-black flex flex-col items-center justify-center p-8 text-center border border-white/5">
+              <div className="h-16 w-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-4 text-racing-red">
+                <Sparkles className="h-8 w-8" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-white mb-2">
+                {common('showroom')}
+              </h3>
+              <p className="max-w-md text-xs sm:text-sm text-titanium-muted leading-relaxed mb-6">
+                {spotlight('emptySubtitle')}
+              </p>
+              <Link href="/contact">
+                <Button variant="secondary" size="sm" className="text-xs uppercase tracking-wider">
+                  {spotlight('emptyAction')}
+                </Button>
+              </Link>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
       {/* 2. FEATURED INVENTORY SPOTLIGHT (CURATED PORTFOLIO) */}
-      <section id="collection" className="w-full max-w-7xl px-6 sm:px-8 py-20 border-t border-white/10">
+      <section
+        id="collection"
+        className="w-full max-w-7xl px-6 sm:px-8 py-20 border-t border-white/10"
+      >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
-            <Badge variant="outline" className="mb-3 px-3 py-1 text-xs tracking-widest text-racing-red border-racing-red/40 font-medium">
+            <Badge
+              variant="outline"
+              className="mb-3 px-3 py-1 text-xs tracking-widest text-racing-red border-racing-red/40 font-medium"
+            >
               {spotlight('badge')}
             </Badge>
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
@@ -132,20 +296,12 @@ export default async function HomePage({ params: { locale } }: HomePageProps) {
               {spotlight('subtitle')}
             </p>
           </div>
-          <a href="#inquiries" className="self-start sm:self-auto focus:outline-none">
+          <Link href="/inventory" className="self-start sm:self-auto focus:outline-none">
             <Button variant="secondary" size="sm" className="group">
-              {common('scheduleViewing')}
+              {common('exploreCollection')}
               <ArrowIcon className="h-3.5 w-3.5 ml-2 rtl:mr-2 rtl:ml-0 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
             </Button>
-          </a>
-        </div>
-
-        {/* Commercial Transparency Notice */}
-        <div className="mb-8 flex items-center gap-2 text-xs text-titanium-muted border border-white/5 bg-obsidian-900/50 p-3">
-          <Info className="h-4 w-4 text-racing-red shrink-0" />
-          <span>
-            {spotlight('subtitle')}
-          </span>
+          </Link>
         </div>
 
         {/* Live Featured Showroom Collection */}
@@ -157,37 +313,70 @@ export default async function HomePage({ params: { locale } }: HomePageProps) {
       </section>
 
       {/* 3. MARQUE EXCELLENCE (PRESTIGE BRANDS) */}
-      <section id="brands" className="w-full max-w-7xl px-6 sm:px-8 py-16 border-t border-white/10">
+      <section
+        id="brands"
+        className="w-full max-w-7xl px-6 sm:px-8 py-16 border-t border-white/10"
+      >
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <Badge variant="outline" className="mb-2 text-xs tracking-widest border-white/15 text-chrome font-medium">
-            Manufacturers
+          <Badge
+            variant="outline"
+            className="mb-2 text-xs tracking-widest border-white/15 text-chrome font-medium"
+          >
+            {nav('brands')}
           </Badge>
           <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-            Curated Automotive Marques
+            {common('brandName')} {nav('brands')}
           </h3>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {brands.map((brand) => (
-            <div
-              key={brand.name}
-              className="flex flex-col items-center justify-center p-5 border border-white/10 bg-obsidian-900/60 hover:border-racing-red/50 hover:bg-obsidian-900 transition-all duration-300 text-center group"
-            >
-              <span className="text-sm font-bold tracking-wider text-white uppercase group-hover:text-racing-red transition-colors">
-                {brand.name}
-              </span>
-              <span className="text-xs text-titanium-muted tracking-widest uppercase mt-1">
-                {brand.country}
-              </span>
-            </div>
-          ))}
-        </div>
+        {publishedBrands.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {publishedBrands.map((brand) => (
+              <Link
+                key={brand.id || brand.slug}
+                href={`/brands/${brand.slug}`}
+                className="flex flex-col items-center justify-center p-5 border border-white/10 bg-obsidian-900/60 hover:border-racing-red/50 hover:bg-obsidian-900 transition-all duration-300 text-center group"
+              >
+                {brand.logoUrl ? (
+                  <div className="relative h-10 w-10 mb-3 flex items-center justify-center">
+                    <Image
+                      src={brand.logoUrl}
+                      alt={locale === 'ar' ? `شعار ${brand.name}` : `${brand.name} Emblem`}
+                      width={40}
+                      height={40}
+                      loading="lazy"
+                      className="object-contain max-h-10 max-w-10 opacity-80 group-hover:opacity-100 transition-opacity"
+                    />
+                  </div>
+                ) : null}
+                <span className="text-sm font-bold tracking-wider text-white uppercase group-hover:text-racing-red transition-colors">
+                  {brand.name}
+                </span>
+                {brand.country ? (
+                  <span className="text-xs text-titanium-muted tracking-widest uppercase mt-1">
+                    {brand.country}
+                  </span>
+                ) : null}
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-8 text-titanium-muted text-sm border border-white/5 bg-obsidian-900/40">
+            <span>{spotlight('emptyTitle')}</span>
+          </div>
+        )}
       </section>
 
       {/* 4. CLIENT SERVICES */}
-      <section id="services" className="w-full max-w-7xl px-6 sm:px-8 py-20 border-t border-white/10">
+      <section
+        id="services"
+        className="w-full max-w-7xl px-6 sm:px-8 py-20 border-t border-white/10"
+      >
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <Badge variant="default" className="mb-3 px-3 py-1 text-xs tracking-widest border-racing-red/30 bg-racing-red/10 text-racing-red font-medium">
+          <Badge
+            variant="default"
+            className="mb-3 px-3 py-1 text-xs tracking-widest border-racing-red/30 bg-racing-red/10 text-racing-red font-medium"
+          >
             {services('badge')}
           </Badge>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">

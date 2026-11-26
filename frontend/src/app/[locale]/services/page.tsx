@@ -4,6 +4,7 @@ import { Link } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
 import { ServiceCard } from '@/components/services/ServiceCard';
 import { SpecialOrdersSection } from '@/components/services/SpecialOrdersSection';
+import { getAlternateUrls } from '@/lib/seo';
 import {
   ChevronRight,
   ChevronLeft,
@@ -26,13 +27,19 @@ export async function generateMetadata({
 }: ServicesPageProps): Promise<Metadata> {
   const common = await getTranslations({ locale, namespace: 'common' });
   const t = await getTranslations({ locale, namespace: 'servicesPage' });
+  const alternates = getAlternateUrls('/services', locale);
+
+  const title = `${t('title')} | ${common('brandName')}`;
+  const description = t('subtitle');
 
   return {
-    title: `${t('title')} | ${common('brandName')}`,
-    description: t('subtitle'),
+    title,
+    description,
+    alternates,
     openGraph: {
-      title: `${t('title')} | ${common('brandName')}`,
-      description: t('subtitle'),
+      title,
+      description,
+      url: alternates.canonical,
     },
   };
 }

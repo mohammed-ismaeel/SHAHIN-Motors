@@ -7,7 +7,9 @@ export class BrandsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: BrandQueryDto) {
-    const where: Record<string, unknown> = {};
+    const where: Record<string, unknown> = {
+      isPublished: true,
+    };
 
     if (query.country) {
       where.country = { contains: query.country, mode: 'insensitive' };
@@ -22,18 +24,25 @@ export class BrandsService {
       orderBy: { name: 'asc' },
       include: {
         _count: {
-          select: { vehicles: true },
+          select: {
+            vehicles: {
+              where: {
+                isPublished: true,
+                status: { in: ['AVAILABLE', 'RESERVED'] },
+              },
+            },
+          },
         },
       },
     });
   }
 
   async findBySlug(slug: string) {
-    const brand = await this.prisma.brand.findUnique({
-      where: { slug },
+    const brand = await this.prisma.brand.findFirst({
+      where: { slug, isPublished: true },
       include: {
         vehicles: {
-          where: { status: 'AVAILABLE' },
+          where: { status: 'AVAILABLE', isPublished: true },
           take: 6,
           include: {
             images: {
@@ -49,6 +58,18 @@ export class BrandsService {
       throw new NotFoundException(`Brand with slug '${slug}' was not found`);
     }
 
-    return brand;
+    // Sanitize vehicles: omit internal metadata (vin) from public brand response
+    const sanitizedVehicles = brand.vehicles.map((v) => {
+      const { vin: _vin, ...publicVehicle } = v as typeof v & {
+        vin?: string | null;
+      };
+      void _vin;
+      return publicVehicle;
+    });
+
+    return {
+      ...brand,
+      vehicles: sanitizedVehicles,
+    };
   }
 }

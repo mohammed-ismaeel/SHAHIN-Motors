@@ -56,8 +56,8 @@ export function Header() {
         <Link href="/" className="group flex items-center gap-3.5 transition-opacity hover:opacity-95">
           <div className="relative flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center overflow-hidden rounded border border-white/15 bg-black transition-all duration-300 group-hover:border-racing-red/60 group-hover:shadow-glow-red shrink-0">
             <Image
-              src="/brand/logo.jpg"
-              alt="ZTR Motors Official Logo"
+              src="/brand/logo.png"
+              alt="SHAHIN Motors Official Logo"
               width={48}
               height={48}
               priority
@@ -66,7 +66,7 @@ export function Header() {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 text-base sm:text-xl font-black tracking-widest text-white uppercase font-sans">
-              <span className="text-racing-red">ZTR</span>
+              <span className="text-racing-red">SHAHIN</span>
               <span className="text-chrome">MOTORS</span>
             </div>
             <span className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-titanium-muted font-medium">

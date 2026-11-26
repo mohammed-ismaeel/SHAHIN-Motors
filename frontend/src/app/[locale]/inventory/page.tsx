@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { getVehicles, getBrands, PaginatedVehicles, VehicleBrand, VehicleQueryParams } from '@/lib/api/vehicles';
 import { CatalogView } from '@/components/inventory/CatalogView';
+import { getAlternateUrls } from '@/lib/seo';
 
 interface InventoryPageProps {
   params: {
@@ -31,10 +32,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'catalog' });
   const common = await getTranslations({ locale, namespace: 'common' });
+  const alternates = getAlternateUrls('/inventory', locale);
+
+  const title = `${t('title')} | ${common('brandName')}`;
+  const description = t('subtitle');
 
   return {
-    title: `${t('title')} | ${common('brandName')}`,
-    description: t('subtitle'),
+    title,
+    description,
+    alternates,
+    openGraph: {
+      title,
+      description,
+      url: alternates.canonical,
+    },
   };
 }
 

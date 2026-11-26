@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Vehicle } from '@/lib/api/vehicles';
+import { getOptimizedImageUrl } from '@/lib/media';
 import {
   submitInquiry,
   InquiryApiError,
@@ -350,7 +351,7 @@ export function VehicleInquiryModal({
               <div className="relative h-16 w-24 shrink-0 overflow-hidden bg-black/60 border border-white/10 flex items-center justify-center">
                 {primaryImage ? (
                   <Image
-                    src={primaryImage}
+                    src={getOptimizedImageUrl(primaryImage, 'thumb')}
                     alt={`${vehicle.brand.name} ${vehicle.model}`}
                     fill
                     sizes="96px"

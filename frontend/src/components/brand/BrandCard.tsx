@@ -43,7 +43,7 @@ export function BrandCard({ brand, locale }: BrandCardProps) {
               {brand.logoUrl ? (
                 <Image
                   src={brand.logoUrl}
-                  alt={`${brand.name} Emblem`}
+                  alt={isRtl ? `شعار ${brand.name}` : `${brand.name} Emblem`}
                   fill
                   sizes="56px"
                   className="object-contain p-2"

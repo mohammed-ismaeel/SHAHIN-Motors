@@ -50,7 +50,7 @@ describe('ContactPage Route Integration Tests', () => {
     expect(screen.getByText('Inquiries')).toBeInTheDocument();
 
     // Hero
-    expect(screen.getByRole('heading', { level: 1, name: /Connect with ZTR Motors/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /Connect with SHAHIN Motors/i })).toBeInTheDocument();
     expect(screen.getByText('Client Inquiries')).toBeInTheDocument();
 
     // Pathways section
@@ -97,7 +97,7 @@ describe('ContactPage Route Integration Tests', () => {
     expect(screen.getByText('الرئيسية')).toBeInTheDocument();
     expect(screen.getByText('الاستفسارات')).toBeInTheDocument();
     expect(screen.getByText('استفسارات العملاء')).toBeInTheDocument();
-    expect(screen.getByText('تواصل مع زد تي آر موتورز')).toBeInTheDocument();
+    expect(screen.getByText('تواصل مع شاهين موتورز')).toBeInTheDocument();
     expect(screen.getByText('مسارات التواصل المتاحة')).toBeInTheDocument();
 
     // 4 pathway titles in Arabic
@@ -135,14 +135,14 @@ describe('ContactPage Route Integration Tests', () => {
 
   it('generates localized metadata without development fixtures', async () => {
     const metadataEn = await generateContactMetadata({ params: { locale: 'en' } });
-    expect(metadataEn.title).toContain('Connect with ZTR Motors');
-    expect(metadataEn.title).toContain('ZTR Motors');
+    expect(metadataEn.title).toContain('Connect with SHAHIN Motors');
+    expect(metadataEn.title).toContain('SHAHIN Motors');
     expect(metadataEn.description).toBeDefined();
     expect(metadataEn.title).not.toContain('[DEV-TEST]');
 
     const metadataAr = await generateContactMetadata({ params: { locale: 'ar' } });
-    expect(metadataAr.title).toContain('تواصل مع زد تي آر موتورز');
-    expect(metadataAr.title).toContain('زد تي آر موتورز');
+    expect(metadataAr.title).toContain('تواصل مع شاهين موتورز');
+    expect(metadataAr.title).toContain('شاهين موتورز');
     expect(metadataAr.title).not.toContain('[DEV-TEST]');
   });
 });

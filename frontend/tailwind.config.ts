@@ -50,8 +50,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        arabic: ['Cairo', 'Tajawal', 'sans-serif'],
+        sans: ['var(--font-inter)', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        arabic: ['var(--font-cairo)', 'Cairo', 'Tajawal', 'sans-serif'],
       },
       boxShadow: {
         'glow-red': '0 0 25px -5px rgba(225, 29, 42, 0.4)',

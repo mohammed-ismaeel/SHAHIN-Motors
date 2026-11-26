@@ -7,6 +7,21 @@ export class InquiriesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateInquiryDto) {
+    if (dto.honeypot && dto.honeypot.trim().length > 0) {
+      return {
+        id: 'synthetic-honeypot-inquiry',
+        vehicleId: dto.vehicleId || null,
+        customerName: dto.customerName,
+        email: dto.email,
+        phone: dto.phone,
+        message: dto.message,
+        preferredContactMethod: dto.preferredContactMethod || 'EMAIL',
+        status: 'PENDING' as const,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+    }
+
     if (dto.vehicleId) {
       const vehicleExists = await this.prisma.vehicle.findUnique({
         where: { id: dto.vehicleId },
